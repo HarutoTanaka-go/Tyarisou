@@ -1,66 +1,55 @@
-
 #include "GameScene.h"
 
 using namespace KamataEngine;
 
-// デストラクタ
-GameScene::~GameScene() {
-
-	delete player_;
-	delete stage_;
-
-	player_ = nullptr;
-	stage_ = nullptr;
-}
-
-// 初期化
 void GameScene::Initialize() {
+	nextScene_ = SceneType::None;
 
-	//=========================
-	// ステージ生成
-	//=========================
-	stage_ = new Stage();
-
-	// ステージ初期化
+	stage_ = std::make_unique<Stage>();
 	stage_->Initialize();
 
-	//=========================
-	// プレイヤー生成
-	//=========================
-	player_ = new Player();
-
-	// プレイヤー初期化
+	player_ = std::make_unique<Player>();
 	player_->Initialize();
+
+	gimmicks_.clear();
 }
 
-// 更新
 void GameScene::Update() {
-
-	// ステージ更新
 	if (stage_) {
 		stage_->Update();
 	}
 
-	// プレイヤー更新
 	if (player_) {
 		player_->Update();
+
+		if (player_->IsDead()) {
+			nextScene_ = SceneType::GameOver;
+		}
+	}
+
+	// 基底クラスのポインタ経由で各ギミックの更新を呼び出す
+	for (const auto& gimmick : gimmicks_) {
+		if (gimmick) {
+			gimmick->Update();
+		}
 	}
 }
 
-// 描画
 void GameScene::Draw() {
-
-	//=========================
-	// ステージ描画
-	//=========================
 	if (stage_) {
 		stage_->Draw();
 	}
 
-	//=========================
-	// プレイヤー描画
-	//=========================
 	if (player_) {
 		player_->Draw();
 	}
+
+	// 基底クラスのポインタ経由で各ギミックの描画を呼び出す
+	for (const auto& gimmick : gimmicks_) {
+		if (gimmick) {
+			gimmick->Draw();
+		}
+	}
 }
+
+SceneType GameScene::GetNextScene() const { return nextScene_; }

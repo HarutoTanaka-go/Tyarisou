@@ -1,28 +1,34 @@
-
 #pragma once
 
+#include <memory>
+#include <vector>
+
+#include "Camera.h"
+#include "GameOverScene.h"
+#include "Gimmick.h"
 #include "KamataEngine.h"
 #include "Player.h"
+#include "Scene.h"
+#include "Score.h"
 #include "Stage.h"
+#include "TitleScene.h"
 
-class GameScene {
+class GameScene : public Scene {
 public:
-	// デストラクタ
-	~GameScene();
+	~GameScene() override = default;
 
-	// 初期化
-	void Initialize();
+	void Initialize() override;
+	void Update() override;
+	void Draw() override;
 
-	// 更新
-	void Update();
-
-	// 描画
-	void Draw();
+	SceneType GetNextScene() const override;
 
 private:
-	// プレイヤー
-	Player* player_ = nullptr;
+	std::unique_ptr<Player> player_;
+	std::unique_ptr<Stage> stage_;
 
-	// ステージ
-	Stage* stage_ = nullptr;
+	// Gimmick基底クラス経由で派生ギミックをまとめて管理する
+	std::vector<std::unique_ptr<Gimmick>> gimmicks_;
+
+	SceneType nextScene_ = SceneType::None;
 };
